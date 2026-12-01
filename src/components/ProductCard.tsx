@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { categories, money, priceOf, type Product } from "../data/products";
+import { categories, money, type Product } from "../data/products";
 import { Badge, Icon, Stars } from "./ds";
 import ProductVisual from "./ProductVisual";
 
-const tagTone = { "Más vendido": "neutral", Nuevo: "info", "Últimas unidades": "warning" } as const;
+const tagTone = { "Más vendido": "solid", Nuevo: "info", "Últimas unidades": "warning" } as const;
 
 export default function ProductCard({
   product,
@@ -19,8 +19,6 @@ export default function ProductCard({
   const [v, setV] = useState(0);
   const [added, setAdded] = useState(false);
   const variant = product.variants[v];
-  const price = priceOf(product);
-  const save = product.compareAt - price;
   const cat = categories.find((c) => c.id === product.category)!;
   const low = product.stock > 0 && product.stock <= 40;
 
@@ -34,10 +32,11 @@ export default function ProductCard({
     <article className="pcard">
       <div className="pcard-media">
         <ProductVisual product={product} variant={variant} />
-        <div className="pcard-badges">
-          <Badge tone="solid">−{Math.round(product.discount * 100)}%</Badge>
-          {product.tag && <Badge tone={tagTone[product.tag]}>{product.tag}</Badge>}
-        </div>
+        {product.tag && (
+          <div className="pcard-badges">
+            <Badge tone={tagTone[product.tag]}>{product.tag}</Badge>
+          </div>
+        )}
         <button
           type="button"
           className={`pcard-wish ${wished ? "on" : ""}`}
@@ -83,11 +82,9 @@ export default function ProductCard({
           </div>
         )}
         <div className="pcard-price">
-          <b>{money(price)}</b>
-          <s aria-label={`Antes ${money(product.compareAt)}`}>{money(product.compareAt)}</s>
+          <b>{money(product.price)}</b>
           <small>/ {product.unit}</small>
         </div>
-        <span className="pcard-save">Ahorras {money(save)}</span>
         <span className={`pcard-stock ${product.stock === 0 ? "order" : low ? "low" : ""}`}>
           <i className="dot" />
           {product.stock === 0 ? product.leadTime : low ? `Quedan ${product.stock} ${product.unit === "m²" ? "m²" : "unidades"}` : "En stock · Entrega en 24–48 h"}

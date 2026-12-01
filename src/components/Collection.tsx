@@ -1,30 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
-import { categories, money, priceOf, products, type CategoryId, type Product } from "../data/products";
+import { categories, money, products, type CategoryId, type Product } from "../data/products";
 import { useOverlay } from "../hooks";
 import { Button, Icon } from "./ds";
 import ProductCard from "./ProductCard";
 
 type UseFilter = "Interior" | "Exterior";
 type Availability = "stock" | "order";
-type Sort = "featured" | "discount" | "price-asc" | "price-desc" | "rating";
+type Sort = "featured" | "price-asc" | "price-desc" | "rating" | "name";
 
 interface Filters {
   uses: UseFilter[];
   availability: Availability[];
-  minDiscount: number;
   maxPrice: number;
 }
 
-const PRICE_CEIL = Math.ceil(Math.max(...products.map(priceOf)) / 100) * 100;
-const emptyFilters: Filters = { uses: [], availability: [], minDiscount: 0, maxPrice: PRICE_CEIL };
+const PRICE_CEIL = Math.ceil(Math.max(...products.map((p) => p.price)) / 100) * 100;
+const emptyFilters: Filters = { uses: [], availability: [], maxPrice: PRICE_CEIL };
 const PAGE = 12;
 
 const sorters: Record<Sort, [string, (a: Product, b: Product) => number]> = {
   featured: ["Destacados", (a, b) => a.featured - b.featured],
-  discount: ["Mayor descuento", (a, b) => b.discount - a.discount || a.featured - b.featured],
-  "price-asc": ["Precio: menor a mayor", (a, b) => priceOf(a) - priceOf(b)],
-  "price-desc": ["Precio: mayor a menor", (a, b) => priceOf(b) - priceOf(a)],
+  "price-asc": ["Precio: menor a mayor", (a, b) => a.price - b.price],
+  "price-desc": ["Precio: mayor a menor", (a, b) => b.price - a.price],
   rating: ["Mejor calificados", (a, b) => b.rating - a.rating || b.reviews - a.reviews],
+  name: ["Nombre: A–Z", (a, b) => a.name.localeCompare(b.name, "es")],
 };
 
 const matchUse = (p: Product, uses: UseFilter[]) => uses.length === 0 || uses.some((u) => p.use === u || p.use === "Interior y exterior");
@@ -36,7 +35,7 @@ function toggle<T>(list: T[], value: T) {
   return list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
 }
 
-function FilterPanel({ filters, setFilters, base, name }: { filters: Filters; setFilters: (f: Filters) => void; base: Product[]; name: string }) {
+function FilterPanel({ filters, setFilters, base }: { filters: Filters; setFilters: (f: Filters) => void; base: Product[] }) {
   const count = (fn: (p: Product) => boolean) => base.filter(fn).length;
   return (
     <div className="filter-panel">
@@ -60,18 +59,6 @@ function FilterPanel({ filters, setFilters, base, name }: { filters: Filters; se
               <input type="checkbox" checked={filters.uses.includes(u)} onChange={() => setFilters({ ...filters, uses: toggle(filters.uses, u) })} />
               <span>{u}</span>
               <small>{count((p) => matchUse(p, [u]))}</small>
-            </label>
-          ))}
-        </div>
-      </details>
-      <details open>
-        <summary>Descuento <Icon name="chevron" /></summary>
-        <div className="filter-options">
-          {[0, 0.3, 0.35, 0.4].map((d) => (
-            <label key={d}>
-              <input type="radio" name={`${name}-discount`} checked={filters.minDiscount === d} onChange={() => setFilters({ ...filters, minDiscount: d })} />
-              <span>{d === 0 ? "Todos" : `${Math.round(d * 100)}% o más`}</span>
-              <small>{count((p) => p.discount >= d)}</small>
             </label>
           ))}
         </div>
@@ -133,7 +120,7 @@ export default function Collection({
   const results = useMemo(
     () =>
       inCategory
-        .filter((p) => matchUse(p, filters.uses) && matchAvail(p, filters.availability) && p.discount >= filters.minDiscount && priceOf(p) <= filters.maxPrice)
+        .filter((p) => matchUse(p, filters.uses) && matchAvail(p, filters.availability) && p.price <= filters.maxPrice)
         .sort(sorters[sort][1]),
     [inCategory, filters, sort],
   );
@@ -144,7 +131,6 @@ export default function Collection({
     ...(query ? [{ label: `“${query}”`, clear: () => setQuery("") }] : []),
     ...filters.availability.map((a) => ({ label: a === "stock" ? "En stock" : "Bajo pedido", clear: () => setFilters({ ...filters, availability: toggle(filters.availability, a) }) })),
     ...filters.uses.map((u) => ({ label: u, clear: () => setFilters({ ...filters, uses: toggle(filters.uses, u) }) })),
-    ...(filters.minDiscount ? [{ label: `${Math.round(filters.minDiscount * 100)}% o más`, clear: () => setFilters({ ...filters, minDiscount: 0 }) }] : []),
     ...(filters.maxPrice < PRICE_CEIL ? [{ label: `Hasta ${money(filters.maxPrice)}`, clear: () => setFilters({ ...filters, maxPrice: PRICE_CEIL }) }] : []),
   ];
   const clearAll = () => {
@@ -158,9 +144,9 @@ export default function Collection({
     <section className="container section collection" id="productos" aria-labelledby="collection-title">
       <div className="collection-head">
         <div className="section-heading">
-          <span className="eyebrow">02 — Colección</span>
-          <h2 id="collection-title">Ofertas Black Week</h2>
-          <p>Precios por unidad de venta con ISV incluido. El descuento ya está aplicado en el precio que ves.</p>
+          <span className="eyebrow">02 — Catálogo</span>
+          <h2 id="collection-title">Todos los productos</h2>
+          <p>Precios por unidad de venta en Lempiras, con ISV incluido.</p>
         </div>
       </div>
 
@@ -214,7 +200,7 @@ export default function Collection({
 
       <div className="collection-layout">
         <aside className="filters-side" aria-label="Filtros">
-          <FilterPanel name="side" filters={filters} setFilters={setFilters} base={inCategory} />
+          <FilterPanel filters={filters} setFilters={setFilters} base={inCategory} />
         </aside>
 
         <div>
@@ -222,8 +208,8 @@ export default function Collection({
             <div className="empty">
               <span className="empty-graphic"><Icon name="search" size={30} /></span>
               <h3>No encontramos productos con esos filtros</h3>
-              <p>Prueba con otra categoría o quita algunos filtros para ver más ofertas.</p>
-              <Button onClick={() => { clearAll(); setCategory("all"); }}>Ver todas las ofertas</Button>
+              <p>Prueba con otra categoría o quita algunos filtros para ver más productos.</p>
+              <Button onClick={() => { clearAll(); setCategory("all"); }}>Ver todos los productos</Button>
             </div>
           ) : (
             <div className={`product-grid ${dense ? "dense" : ""}`}>
@@ -262,7 +248,7 @@ export default function Collection({
           </button>
         </header>
         <div className="drawer-body">
-          <FilterPanel name="drawer" filters={filters} setFilters={setFilters} base={inCategory} />
+          <FilterPanel filters={filters} setFilters={setFilters} base={inCategory} />
         </div>
         <footer className="drawer-foot drawer-actions">
           <Button variant="ghost" onClick={clearAll}>Limpiar</Button>

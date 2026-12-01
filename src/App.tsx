@@ -66,7 +66,7 @@ export default function App() {
           <b>/</b>
           <a href="#productos">Colecciones</a>
           <b>/</b>
-          <strong aria-current="page">Black Week 2026</strong>
+          <strong aria-current="page">Acabados</strong>
         </nav>
         <Hero onShop={scrollToProducts} />
         <CategoryTiles onPick={pickCategory} />

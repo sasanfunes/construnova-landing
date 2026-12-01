@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
-import { categories, SALE_END, type CategoryId } from "../data/products";
-import { pad, useCountdown, useOverlay } from "../hooks";
-import { Badge, Button, Icon, Logo } from "./ds";
+import { categories, type CategoryId } from "../data/products";
+import { useOverlay } from "../hooks";
+import { Button, Icon, Logo } from "./ds";
 
 const messages = [
-  <><b>Black Week</b> · Hasta 40% de descuento en acabados seleccionados</>,
+  <><b>Constructoras:</b> cotización por proyecto en menos de 24 horas hábiles</>,
   <>Envío gratis a obra en Tegucigalpa y San Pedro Sula desde <b>L 5,000</b></>,
   <>Asesoría técnica sin costo: <b>te ayudamos a calcular tu material</b></>,
 ];
 
 export function AnnouncementBar() {
   const [i, setI] = useState(0);
-  const t = useCountdown(SALE_END);
   useEffect(() => {
     const id = window.setInterval(() => setI((v) => (v + 1) % messages.length), 4500);
     return () => window.clearInterval(id);
@@ -28,15 +27,13 @@ export function AnnouncementBar() {
             <Icon name="chevronRight" size={16} />
           </button>
         </div>
-        <div className="announce-timer" aria-label="Tiempo restante de la Black Week">
+        <div className="announce-timer">
           <Icon name="clock" size={15} />
-          {t.done ? (
-            <span>La Black Week terminó</span>
-          ) : (
-            <span>
-              Termina en <b>{pad(t.days)}d {pad(t.hours)}h {pad(t.minutes)}m {pad(t.seconds)}s</b>
-            </span>
-          )}
+          <span>Lun a sáb · 7:00 a 17:00</span>
+          <a href="tel:+50422000000">
+            <Icon name="phone" size={15} />
+            <b>+504 2200-0000</b>
+          </a>
         </div>
       </div>
     </div>
@@ -75,9 +72,7 @@ export function Header({
           <Logo />
         </a>
         <nav className="header-nav" aria-label="Principal">
-          <a href="#productos" className="nav-sale" onClick={() => go("all")}>
-            <span className="badge-dot" />Black Week
-          </a>
+          <a href="#productos" onClick={() => go("all")}>Productos</a>
           {categories.map((c) => (
             <a key={c.id} href="#productos" onClick={() => go(c.id)}>{c.label}</a>
           ))}
@@ -123,8 +118,8 @@ export function Header({
         </header>
         <nav className="drawer-nav">
           <a href="#productos" onClick={() => go("all")}>
-            <span>Black Week</span>
-            <Badge tone="solid">−40%</Badge>
+            <span>Todos los productos</span>
+            <Icon name="chevronRight" size={18} />
           </a>
           {categories.map((c) => (
             <a key={c.id} href="#productos" onClick={() => go(c.id)}>

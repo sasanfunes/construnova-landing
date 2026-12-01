@@ -1,59 +1,50 @@
-import { categories, products, SALE_END, type CategoryId } from "../data/products";
-import { pad, useCountdown } from "../hooks";
+import { categories, products, type CategoryId } from "../data/products";
 import { Button, Icon } from "./ds";
 import ProductVisual, { MaterialBoard } from "./ProductVisual";
 
 export function Hero({ onShop }: { onShop: () => void }) {
-  const t = useCountdown(SALE_END);
-  const maxDiscount = Math.round(Math.max(...products.map((p) => p.discount)) * 100);
-  const units = [
-    [t.days, "Días"],
-    [t.hours, "Horas"],
-    [t.minutes, "Min"],
-    [t.seconds, "Seg"],
-  ] as const;
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="container hero-inner">
         <div className="hero-copy">
           <span className="hero-eyebrow">
-            <span className="badge-dot" />Black Week 2026 · Hasta el 7 de diciembre
+            <span className="badge-dot" />Catálogo de acabados 2026
           </span>
           <h1 id="hero-title">
             Acabados que duran.
             <br />
-            <span>Precios que no.</span>
+            <span>Todo para tu obra.</span>
           </h1>
           <p>
-            Hasta {maxDiscount}% de descuento en WPC, porcelánicos, morteros y pinturas. Precios válidos hasta el
-            cierre de la campaña o hasta agotar existencias.
+            WPC, porcelánicos, morteros y pinturas con entrega a obra y asesoría técnica para calcular exactamente el
+            material que necesitas.
           </p>
-          <div className="countdown" role="timer" aria-label="Tiempo restante de la oferta">
-            {t.done ? (
-              <span className="countdown-done">La campaña ha finalizado</span>
-            ) : (
-              units.map(([v, l]) => (
-                <span key={l}>
-                  <b>{pad(v)}</b>
-                  <small>{l}</small>
-                </span>
-              ))
-            )}
+          <div className="hero-stats">
+            {[
+              [String(products.length), "Productos"],
+              [String(categories.length), "Categorías"],
+              ["24–48 h", "Entrega a obra"],
+            ].map(([v, l]) => (
+              <span key={l}>
+                <b>{v}</b>
+                <small>{l}</small>
+              </span>
+            ))}
           </div>
           <div className="hero-actions">
-            <Button variant="inverse" size="lg" iconRight="arrow" onClick={onShop}>Ver ofertas</Button>
-            <a className="btn btn-outline-light btn-lg" href="#volumen">Cotizar por volumen</a>
+            <Button variant="inverse" size="lg" iconRight="arrow" onClick={onShop}>Ver productos</Button>
+            <a className="btn btn-outline-light btn-lg" href="#volumen">Cotizar proyecto</a>
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <span className="hero-art-tag">CN / BW26</span>
+          <span className="hero-art-tag">CN / 2026</span>
           <MaterialBoard />
           <div className="hero-chip">
-            HASTA
+            CATÁLOGO
             <br />
-            <b>−{maxDiscount}%</b>
+            <b>2026</b>
           </div>
-          <small className="hero-art-note">Tablero de materiales<br />4 categorías · 24 productos</small>
+          <small className="hero-art-note">Tablero de materiales<br />{categories.length} categorías · {products.length} productos</small>
         </div>
       </div>
       <div className="container hero-facts">
@@ -81,18 +72,16 @@ export function CategoryTiles({ onPick }: { onPick: (c: CategoryId) => void }) {
     <section className="container section" aria-labelledby="cat-title">
       <div className="section-heading">
         <span className="eyebrow">01 — Compra por categoría</span>
-        <h2 id="cat-title">Todo para tu obra, con descuento.</h2>
+        <h2 id="cat-title">Un acabado para cada superficie.</h2>
       </div>
       <div className="cat-grid">
         {categories.map((c, i) => {
           const items = products.filter((p) => p.category === c.id);
           const hero = items[0];
-          const max = Math.round(Math.max(...items.map((p) => p.discount)) * 100);
           return (
             <button type="button" className="cat-tile" key={c.id} onClick={() => onPick(c.id)}>
               <span className="cat-visual">
                 <ProductVisual product={hero} variant={hero.variants[0]} />
-                <span className="badge badge-solid cat-off">Hasta −{max}%</span>
               </span>
               <span className="cat-body">
                 <small>0{i + 1} · {items.length} productos</small>

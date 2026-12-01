@@ -1,4 +1,4 @@
-import { FREE_SHIPPING_FROM, money, priceOf, products, type Product } from "../data/products";
+import { FREE_SHIPPING_FROM, money, products, type Product } from "../data/products";
 import { useOverlay } from "../hooks";
 import { Button, Icon } from "./ds";
 import ProductVisual from "./ProductVisual";
@@ -13,16 +13,14 @@ export const cartKey = (i: CartItem) => `${i.id}:${i.variant}`;
 
 export function cartTotals(items: CartItem[]) {
   let subtotal = 0;
-  let before = 0;
   let count = 0;
   for (const it of items) {
     const p = products.find((x) => x.id === it.id);
     if (!p) continue;
-    subtotal += priceOf(p) * it.qty;
-    before += p.compareAt * it.qty;
+    subtotal += p.price * it.qty;
     count += it.qty;
   }
-  return { subtotal, savings: before - subtotal, count };
+  return { subtotal, count };
 }
 
 export function CartDrawer({
@@ -39,7 +37,7 @@ export function CartDrawer({
   remove: (key: string) => void;
 }) {
   useOverlay(open, onClose);
-  const { subtotal, savings, count } = cartTotals(items);
+  const { subtotal, count } = cartTotals(items);
   const missing = Math.max(0, FREE_SHIPPING_FROM - subtotal);
   const pct = Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100);
   const lines = items
@@ -63,8 +61,8 @@ export function CartDrawer({
           <div className="drawer-body empty">
             <span className="empty-graphic"><Icon name="cart" size={30} /></span>
             <h3>Tu carrito está vacío</h3>
-            <p>Agrega productos de la Black Week antes de que se agoten.</p>
-            <Button onClick={onClose}>Ver ofertas</Button>
+            <p>Explora el catálogo y agrega lo que necesitas para tu obra.</p>
+            <Button onClick={onClose}>Ver productos</Button>
           </div>
         ) : (
           <>
@@ -98,8 +96,8 @@ export function CartDrawer({
                       <b>{p.name}</b>
                       <small>{v.name} · {p.spec.split(" · ")[0]}</small>
                       <span className="cart-price">
-                        <b>{money(priceOf(p) * it.qty)}</b>
-                        <s>{money(p.compareAt * it.qty)}</s>
+                        <b>{money(p.price * it.qty)}</b>
+                        {it.qty > 1 && <small>{money(p.price)} c/u</small>}
                       </span>
                       <div className="cart-row">
                         <div className="qty" role="group" aria-label={`Cantidad de ${p.name}`}>
@@ -121,10 +119,6 @@ export function CartDrawer({
               })}
             </ul>
             <footer className="drawer-foot cart-foot">
-              <div className="cart-sum">
-                <span>Ahorro Black Week</span>
-                <b className="save">−{money(savings)}</b>
-              </div>
               <div className="cart-sum total">
                 <span>Subtotal <small>ISV incluido</small></span>
                 <b>{money(subtotal)}</b>

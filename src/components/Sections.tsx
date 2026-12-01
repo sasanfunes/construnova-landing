@@ -10,11 +10,11 @@ export function VolumeBanner() {
           <span className="eyebrow">03 — Constructoras y contratistas</span>
           <h2 id="volume-title">¿Tienes un proyecto grande?</h2>
           <p>
-            Precios especiales para constructoras, contratistas y arquitectos en compras por volumen. Recibe tu
-            cotización en menos de 24 horas hábiles.
+            Atención dedicada para constructoras, contratistas y arquitectos. Envíanos tus planos o cantidades y
+            recibe tu cotización en menos de 24 horas hábiles.
           </p>
           <div className="volume-actions">
-            <a className="btn btn-inverse btn-lg" href="mailto:ventas@construnova.hn?subject=Cotizaci%C3%B3n%20Black%20Week">
+            <a className="btn btn-inverse btn-lg" href="mailto:ventas@construnova.hn?subject=Cotizaci%C3%B3n%20de%20proyecto">
               Solicitar cotización <Icon name="arrow" size={18} />
             </a>
             <a className="btn btn-outline-light btn-lg" href="tel:+50422000000">
@@ -24,7 +24,7 @@ export function VolumeBanner() {
         </div>
         <ul className="volume-list">
           {[
-            ["Descuento adicional por volumen", "Sobre el precio Black Week en pedidos mayores a 100 m² o 50 sacos."],
+            ["Asesor asignado a tu proyecto", "Un solo contacto desde la cotización hasta la última entrega."],
             ["Entregas programadas por etapa", "Recibe el material cuando la obra lo necesita, no antes."],
             ["Cálculo de materiales sin costo", "Rendimientos, desperdicio y accesorios incluidos en la cotización."],
             ["Crédito para empresas", "Facturación y condiciones de pago para clientes calificados."],
@@ -44,12 +44,11 @@ export function VolumeBanner() {
 }
 
 const faqs = [
-  ["¿Hasta cuándo es válida la Black Week?", "Los precios de esta colección están vigentes hasta el 7 de diciembre de 2026 a las 23:59 (hora de Honduras) o hasta agotar existencias, lo que ocurra primero."],
-  ["¿Los precios incluyen ISV?", "Sí. Todos los precios están expresados en Lempiras e incluyen el impuesto sobre ventas. El descuento ya está aplicado en el precio que ves."],
+  ["¿Los precios incluyen ISV?", "Sí. Todos los precios están expresados en Lempiras e incluyen el impuesto sobre ventas."],
   ["¿Cuánto cuesta el envío?", "El envío a obra es gratis en Tegucigalpa y San Pedro Sula en compras desde L 5,000. Para otras ciudades calculamos el flete según peso y destino antes de confirmar tu pedido."],
   ["¿Cómo sé cuánto material necesito?", "Escríbenos con las medidas del área y te enviamos el cálculo de material, incluyendo desperdicio recomendado, adhesivo, boquilla y accesorios."],
-  ["¿Puedo combinar descuentos?", "Los precios Black Week no son acumulables con otras promociones, salvo el descuento adicional por volumen para constructoras y contratistas."],
-  ["¿Puedo apartar producto y retirarlo después?", "Sí. Puedes pagar hoy al precio Black Week y programar la entrega o el retiro en tienda hasta 30 días después."],
+  ["¿Puedo pedir muestras antes de comprar?", "Sí. Puedes solicitar muestras de porcelánicos, WPC y cartas de color de pintura en tienda o pedirlas con tu asesor."],
+  ["¿Puedo apartar producto y retirarlo después?", "Sí. Puedes pagar hoy y programar la entrega o el retiro en tienda hasta 30 días después."],
 ];
 
 export function Faq() {
@@ -89,8 +88,8 @@ export function Footer() {
       <div className="container footer-news">
         <div>
           <span className="eyebrow">Novedades</span>
-          <h2>Recibe las ofertas antes que nadie.</h2>
-          <p>Lanzamientos, precios especiales y guías de instalación. Un correo al mes, sin spam.</p>
+          <h2>Novedades para tu obra.</h2>
+          <p>Lanzamientos, guías de instalación e ideas de acabados. Un correo al mes, sin spam.</p>
         </div>
         {state === "ok" ? (
           <div className="news-ok" role="status">
@@ -139,7 +138,7 @@ export function Footer() {
         </div>
         <nav aria-label="Productos">
           <b>Productos</b>
-          <a href="#productos">Black Week</a>
+          <a href="#productos">Todos los productos</a>
           {categories.map((c) => (
             <a key={c.id} href="#productos">{c.label}</a>
           ))}

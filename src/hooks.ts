@@ -1,24 +1,5 @@
 import { useEffect, useState } from "react";
 
-export function useCountdown(target: Date) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, []);
-  const diff = Math.max(0, target.getTime() - now);
-  const s = Math.floor(diff / 1000);
-  return {
-    done: diff === 0,
-    days: Math.floor(s / 86400),
-    hours: Math.floor((s % 86400) / 3600),
-    minutes: Math.floor((s % 3600) / 60),
-    seconds: s % 60,
-  };
-}
-
-export const pad = (n: number) => String(n).padStart(2, "0");
-
 /** Bloquea el scroll del documento y cierra con Escape mientras `open` sea true. */
 export function useOverlay(open: boolean, onClose: () => void) {
   useEffect(() => {
